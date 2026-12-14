@@ -4,8 +4,8 @@ plugins {
 
 project.ext.modID = "opusliews.settlementbuilders"
 project.ext.modName = "Settlement Builders"
-project.ext.modVersion = "1.0.6"
-project.ext.gameVersion = "1.3.3"
+project.ext.modVersion = "1.0.7"
+project.ext.gameVersion = "1.4.0"
 project.ext.modDescription = "Settler building jobs"
 project.ext.author = "OpusLiews"
 
