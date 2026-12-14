@@ -4,6 +4,7 @@ import necesse.engine.registries.ItemRegistry;
 import necesse.engine.registries.ObjectRegistry;
 import necesse.level.gameObject.GameObject;
 import necesse.level.gameObject.WallTorchObject;
+import necesse.level.gameObject.WallWindowObject;
 import necesse.level.gameObject.furniture.FlowerObject;
 
 public final class BlueprintObjectMaterialResolver {
@@ -15,8 +16,27 @@ public final class BlueprintObjectMaterialResolver {
 		return object instanceof FlowerObject;
 	}
 
+	/**
+	 * A wall window (e.g. "woodwindow") is not placed on its own: vanilla turns an existing wall of
+	 * the same type into the window with the generic "wallwindow" item, and only where walls support it.
+	 */
+	public static boolean isWallWindowObject(String objectID) {
+		GameObject object = objectID == null ? null : ObjectRegistry.getObject(objectID);
+		return object instanceof WallWindowObject;
+	}
+
 	public static String getPlacementPrerequisiteItemID(String objectID) {
-		return isPottedFlowerObject(objectID) ? "flowerpot" : null;
+		if (isPottedFlowerObject(objectID)) {
+			return "flowerpot";
+		}
+
+		GameObject object = objectID == null ? null : ObjectRegistry.getObject(objectID);
+
+		if (object instanceof WallWindowObject) {
+			return ((WallWindowObject)object).wallObject.getStringID();
+		}
+
+		return null;
 	}
 
 	public static boolean isPlacementPrerequisite(String currentObjectID, String wantedObjectID) {
@@ -44,6 +64,13 @@ public final class BlueprintObjectMaterialResolver {
 			if (sourceItemNumericID >= 0 && ItemRegistry.isObtainable(sourceItemNumericID)) {
 				return sourceItemID;
 			}
+		}
+
+		// A placed window (e.g. "woodwindow", shown as "Wall Window (Wood Wall)") has no item of its own:
+		// vanilla places it with the generic "wallwindow" item and drops that item when it is broken.
+		// The wall it replaces is charged separately as its placement prerequisite.
+		if (object instanceof WallWindowObject) {
+			return "wallwindow";
 		}
 
 		return objectID;

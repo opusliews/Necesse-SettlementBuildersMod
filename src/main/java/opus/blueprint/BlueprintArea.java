@@ -193,7 +193,11 @@ public class BlueprintArea {
 				for (BlueprintLayerObject layerObject : element.getObjectsInPlacementOrder()) {
 					int layerID = resolveLayerID(layerObject.getLayerID());
 
-					if (layerID < 0 || isWallPlacementObject(layerID, layerObject) != wallObjects || !isObjectPlacementObject(layerObject)) {
+					if (layerID < 0 || !isObjectPlacementObject(layerObject)) {
+						continue;
+					}
+
+					if (!isInPlacementPass(level, layerID, layerObject, worldX, worldY, wallObjects)) {
 						continue;
 					}
 
@@ -491,6 +495,21 @@ public class BlueprintArea {
 		return object != null && object.isMultiTileMaster();
 	}
 
+	/**
+	 * Objects are placed in two passes: regular objects (walls included) first, then wall-mounted ones.
+	 * A wall window spans both: its wall is placed with the other walls, and it is turned into the window
+	 * in the second pass, once every wall that has to support it exists (vanilla refuses an unsupported window).
+	 */
+	private boolean isInPlacementPass(Level level, int layerID, BlueprintLayerObject layerObject, int worldX, int worldY, boolean wallObjects) {
+		if (BlueprintObjectMaterialResolver.isWallWindowObject(layerObject.getObjectID())) {
+			boolean wallPlaced = BlueprintObjectMaterialResolver.isPlacementPrerequisite(
+					level.getObject(layerID, worldX, worldY).getStringID(), layerObject.getObjectID());
+			return wallPlaced == wallObjects;
+		}
+
+		return isWallPlacementObject(layerID, layerObject) == wallObjects;
+	}
+
 	private boolean isWallPlacementObject(int layerID, BlueprintLayerObject layerObject) {
 		if (layerID == ObjectLayerRegistry.WALL_DECOR) {
 			return true;
@@ -628,7 +647,11 @@ public class BlueprintArea {
 				for (BlueprintLayerObject layerObject : element.getObjectsInPlacementOrder()) {
 					int layerID = resolveLayerID(layerObject.getLayerID());
 
-					if (layerID < 0 || isWallPlacementObject(layerID, layerObject) != wallObjects || !isObjectPlacementObject(layerObject)) {
+					if (layerID < 0 || !isObjectPlacementObject(layerObject)) {
+						continue;
+					}
+
+					if (!isInPlacementPass(level, layerID, layerObject, worldX, worldY, wallObjects)) {
 						continue;
 					}
 
